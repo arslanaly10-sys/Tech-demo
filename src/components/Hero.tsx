@@ -1,0 +1,53 @@
+import { m, useReducedMotion } from 'motion/react'
+import { useI18n } from '../i18n'
+import { OrderFlow } from './OrderFlow'
+
+export function Hero() {
+  const { t } = useI18n()
+  const reduce = useReducedMotion()
+  const words = t.hero.title.split(' ')
+
+  return (
+    <section id="top" className="relative isolate overflow-hidden bg-ink text-white">
+      <div aria-hidden className="grid-bg absolute inset-0 -z-10 [mask-image:radial-gradient(ellipse_at_70%_40%,#000_10%,transparent_70%)]" />
+      <div aria-hidden className="absolute -left-40 top-1/3 -z-10 size-[36rem] rounded-full bg-action/20 blur-[120px]" />
+
+      <div className="mx-auto grid max-w-6xl items-center gap-14 px-4 pb-20 pt-32 sm:px-6 md:pt-40 lg:grid-cols-[1.1fr_1fr] lg:gap-10 lg:pb-28">
+        <div>
+          <p className="mb-6 flex items-center gap-2.5 text-sm text-white/55">
+            <img src="/brand/logo-mark.webp" alt="" className="h-5 w-auto" />
+            {t.hero.origin}
+          </p>
+
+          <h1 className="display text-[clamp(2.6rem,1.4rem+5.4vw,5.2rem)]" aria-label={t.hero.title}>
+            {words.map((w, i) => (
+              <m.span
+                key={`${w}-${i}`}
+                aria-hidden
+                className="mr-[0.22em] inline-block"
+                initial={reduce ? false : { opacity: 0, y: '0.4em', filter: 'blur(8px)' }}
+                animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+                transition={{ delay: 0.08 * i, duration: 0.6, ease: [0.2, 0.7, 0.2, 1] }}
+              >
+                {w}
+              </m.span>
+            ))}
+          </h1>
+
+          <p className="lede mt-6 text-white/65">{t.hero.lede}</p>
+
+          <div className="mt-9 flex flex-wrap gap-3">
+            <a href="#contact" className="btn btn-primary">
+              {t.hero.primary}
+            </a>
+            <a href="#products" className="btn btn-ghost-dark">
+              {t.hero.secondary}
+            </a>
+          </div>
+        </div>
+
+        <OrderFlow />
+      </div>
+    </section>
+  )
+}
