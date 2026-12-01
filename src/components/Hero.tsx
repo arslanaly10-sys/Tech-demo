@@ -1,9 +1,10 @@
+import { Link } from 'react-router'
 import { m, useReducedMotion } from 'motion/react'
 import { useI18n } from '../i18n'
 import { OrderFlow } from './OrderFlow'
 
 export function Hero() {
-  const { t } = useI18n()
+  const { t, to } = useI18n()
   const reduce = useReducedMotion()
   const words = t.hero.title.split(' ')
 
@@ -24,25 +25,25 @@ export function Hero() {
               <m.span
                 key={`${w}-${i}`}
                 aria-hidden
-                className="mr-[0.22em] inline-block"
+                className="inline-block"
                 initial={reduce ? false : { opacity: 0, y: '0.4em', filter: 'blur(8px)' }}
                 animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
                 transition={{ delay: 0.08 * i, duration: 0.6, ease: [0.2, 0.7, 0.2, 1] }}
               >
                 {w}
               </m.span>
-            ))}
+            )).flatMap((el, i) => (i ? [' ', el] : [el]))}
           </h1>
 
           <p className="lede mt-6 text-white/65">{t.hero.lede}</p>
 
           <div className="mt-9 flex flex-wrap gap-3">
-            <a href="#contact" className="btn btn-primary">
+            <Link to={to('contact')} className="btn btn-primary">
               {t.hero.primary}
-            </a>
-            <a href="#products" className="btn btn-ghost-dark">
+            </Link>
+            <Link to={to('products')} className="btn btn-ghost-dark">
               {t.hero.secondary}
-            </a>
+            </Link>
           </div>
         </div>
 

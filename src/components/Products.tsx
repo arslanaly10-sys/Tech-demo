@@ -1,14 +1,16 @@
-import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
+import { useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
+import { Link } from 'react-router'
 import { AnimatePresence, m } from 'motion/react'
-import { ArrowUpRightIcon, CheckIcon, ArrowRightIcon } from '@phosphor-icons/react'
+import { ArrowRightIcon, ArrowUpRightIcon, CheckIcon } from '@phosphor-icons/react'
 import { useI18n } from '../i18n'
 import type { Product, ProductId } from '../content'
-import { accent, productIcon, isExternal } from '../productMeta'
+import { accent, productIcon } from '../productMeta'
 import { EarlyAccess } from './EarlyAccess'
+import { BorderBeam } from './magicui/border-beam'
 
-function Browser({ domain, children }: { domain: string; children: React.ReactNode }) {
+export function Browser({ domain, children, beam = false }: { domain: string; children: ReactNode; beam?: boolean }) {
   return (
-    <div className="overflow-hidden rounded-2xl bg-ink shadow-[0_30px_80px_-30px_rgb(6_13_30/0.6)] ring-1 ring-ink/10">
+    <div className="relative overflow-hidden rounded-2xl bg-ink shadow-[0_30px_80px_-30px_rgb(6_13_30/0.6)] ring-1 ring-ink/10">
       <div className="flex items-center gap-2 border-b border-white/10 px-4 py-2.5">
         <span className="size-2.5 rounded-full bg-white/15" />
         <span className="size-2.5 rounded-full bg-white/15" />
@@ -16,11 +18,13 @@ function Browser({ domain, children }: { domain: string; children: React.ReactNo
         <span className="mx-auto rounded-md bg-white/[0.06] px-3 py-0.5 font-mono text-[11px] text-white/55">{domain}</span>
       </div>
       {children}
+      {/* Magic UI Border Beam: a light tracing the frame of the live product. */}
+      {beam && <BorderBeam />}
     </div>
   )
 }
 
-function GlutenotScreen() {
+export function GlutenotScreen() {
   const { t } = useI18n()
   return (
     <div className="grid aspect-[16/9] place-items-center bg-[radial-gradient(circle_at_30%_20%,rgb(226_178_90/0.25),transparent_60%)] p-5 sm:p-8">
@@ -39,24 +43,28 @@ function GlutenotScreen() {
   )
 }
 
+export function ProductVisual({ p, beam = false, eager = false }: { p: Product; beam?: boolean; eager?: boolean }) {
+  return (
+    <Browser domain={p.domain} beam={beam}>
+      {p.image ? (
+        <img src={p.image} alt={p.imageAlt ?? ''} className="aspect-[16/9] w-full object-cover" loading={eager ? 'eager' : 'lazy'} width="1400" height="788" />
+      ) : (
+        <GlutenotScreen />
+      )}
+    </Browser>
+  )
+}
+
 function Panel({ p }: { p: Product }) {
-  const { t } = useI18n()
+  const { t, to } = useI18n()
   const a = accent[p.id]
-  const external = isExternal(p.href)
   return (
     <div className="grid gap-10 lg:grid-cols-[1.15fr_1fr] lg:gap-14">
       <div>
-        <Browser domain={p.domain}>
-          {p.image ? (
-            <img src={p.image} alt="" className="aspect-[16/9] w-full object-cover" loading="lazy" width="1400" height="788" />
-          ) : (
-            <GlutenotScreen />
-          )}
-        </Browser>
-
+        <ProductVisual p={p} beam={p.id === 'pay'} />
         {p.id === 'pay' && (
           <div className="mt-8">
-            <h4 className="font-display text-sm font-semibold">{t.products.payOptionsTitle}</h4>
+            <h3 className="font-display text-sm font-semibold">{t.products.payOptionsTitle}</h3>
             <ul className="mt-3 grid gap-3 sm:grid-cols-3">
               {t.products.payOptions.map((o) => (
                 <li key={o.title} className="rounded-2xl bg-paper p-4 ring-1 ring-line">
@@ -70,18 +78,10 @@ function Panel({ p }: { p: Product }) {
       </div>
 
       <div>
-        <p className="text-lg leading-relaxed text-ink/85">{p.body}</p>
-        {p.how && (
-          <details className="group mt-5 rounded-2xl bg-paper ring-1 ring-line open:ring-ink/20">
-            <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 text-sm font-semibold [&::-webkit-details-marker]:hidden">
-              {t.products.howTitle}
-              <ArrowRightIcon size={16} className="transition-transform group-open:rotate-90" />
-            </summary>
-            <p className="px-4 pb-4 text-sm leading-relaxed text-slate">{p.how}</p>
-          </details>
-        )}
-        <ul className="mt-6 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
-          {p.features.map((f) => (
+        <h3 className="font-display text-2xl font-semibold tracking-tight">{p.name}</h3>
+        <p className="mt-3 text-lg leading-relaxed text-ink/85">{p.body}</p>
+        <ul className="mt-6 grid gap-2.5 sm:grid-cols-2">
+          {p.bullets.map((f) => (
             <li key={f} className="flex gap-2.5 text-[15px] leading-snug">
               <span className={`mt-0.5 grid size-5 shrink-0 place-items-center rounded-full ${a.soft} ${a.text}`}>
                 <CheckIcon size={12} weight="bold" />
@@ -90,36 +90,32 @@ function Panel({ p }: { p: Product }) {
             </li>
           ))}
         </ul>
-        {p.id === 'glutenot' ? (
-          <EarlyAccess />
-        ) : (
-          <a
-            href={p.href}
-            {...(external ? { target: '_blank', rel: 'noopener' } : {})}
-            className="btn btn-ghost-light mt-8"
-          >
-            {p.cta}
-            {external && <ArrowUpRightIcon size={16} weight="bold" />}
-          </a>
-        )}
+        {p.id === 'glutenot' && <EarlyAccess />}
+        <div className="mt-8 flex flex-wrap gap-3">
+          <Link to={to(p.id)} className="btn btn-primary">
+            {t.common.learnMore}
+            <span className="sr-only">: {p.name}</span>
+            <ArrowRightIcon size={16} weight="bold" />
+          </Link>
+          {p.href && (
+            <a href={p.href} target="_blank" rel="noopener" className="btn btn-ghost-light">
+              {p.domain}
+              <ArrowUpRightIcon size={16} weight="bold" />
+            </a>
+          )}
+        </div>
       </div>
     </div>
   )
 }
 
+/** Home page product switcher. Each panel links to the full product page. */
 export function Products() {
   const { t } = useI18n()
   const items = t.products.items
   const [active, setActive] = useState<ProductId>('pay')
   const tabs = useRef<(HTMLButtonElement | null)[]>([])
   const current = items.find((p) => p.id === active)!
-
-  // The navbar mega menu jumps here with a specific product selected.
-  useEffect(() => {
-    const on = (e: Event) => setActive((e as CustomEvent<ProductId>).detail)
-    window.addEventListener('select-product', on)
-    return () => window.removeEventListener('select-product', on)
-  }, [])
 
   const onKey = (e: KeyboardEvent, i: number) => {
     const dir = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0
@@ -138,7 +134,7 @@ export function Products() {
           <p className="lede text-slate lg:justify-self-end">{t.products.lede}</p>
         </div>
 
-        <div role="tablist" aria-label={t.products.title} className="mt-12 grid gap-3 md:grid-cols-3">
+        <div role="tablist" aria-label={t.nav.products} className="mt-12 grid gap-3 md:grid-cols-3">
           {items.map((p, i) => {
             const a = accent[p.id]
             const Icon = productIcon[p.id]
@@ -156,12 +152,10 @@ export function Products() {
                 tabIndex={on ? 0 : -1}
                 onClick={() => setActive(p.id)}
                 onKeyDown={(e) => onKey(e, i)}
-                className={`group relative rounded-2xl p-5 text-left transition-all duration-300 ${
-                  on ? `bg-ink text-white shadow-xl ring-2 ${a.ring}` : 'bg-paper ring-1 ring-line hover:ring-ink/25'
-                }`}
+                className={`group relative rounded-2xl p-5 text-left transition-all duration-300 ${on ? `bg-ink text-white shadow-xl ring-2 ${a.ring}` : 'bg-paper ring-1 ring-line hover:ring-ink/25'}`}
               >
                 <span className="flex items-center justify-between">
-                  <span className={`grid size-10 place-items-center rounded-xl ${on ? 'bg-white/10' : a.soft} ${on ? 'text-white' : a.text}`}>
+                  <span className={`grid size-10 place-items-center rounded-xl ${on ? 'bg-white/10 text-white' : `${a.soft} ${a.text}`}`}>
                     <Icon size={20} weight="duotone" />
                   </span>
                   <span className={`flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ${on ? 'bg-white/10' : 'bg-porcelain'}`}>

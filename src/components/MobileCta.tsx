@@ -1,28 +1,32 @@
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router'
 import { AnimatePresence, m } from 'motion/react'
 import { CalendarCheckIcon } from '@phosphor-icons/react'
 import { useI18n } from '../i18n'
 
 /**
- * Phones lose the navbar's demo button, so a floating pill appears once the
- * hero is passed and steps aside where the same action is already on screen.
+ * Phones lose the navbar's demo button, so a floating pill appears after the
+ * first screen and steps aside where the same action is already on screen
+ * (the CTA band, the demo form) and on the contact page itself.
  */
 export function MobileCta() {
-  const { t } = useI18n()
+  const { t, to, routeKey } = useI18n()
   const [pastHero, setPastHero] = useState(false)
-  const [atForm, setAtForm] = useState(false)
+  const [covered, setCovered] = useState(false)
 
   useEffect(() => {
     const onScroll = () => setPastHero(window.scrollY > window.innerHeight * 0.9)
     onScroll()
     window.addEventListener('scroll', onScroll, { passive: true })
-    // Hide wherever the same action is already on screen: the CTA band and the form.
-    const targets = [document.getElementById('contact'), document.querySelector('[aria-labelledby=cta-band-title]')].filter(Boolean) as Element[]
+    const targets = [...document.querySelectorAll('#contact, [aria-labelledby=cta-band-title]')]
     const visible = new Set<Element>()
     const io = new IntersectionObserver(
       (entries) => {
-        for (const e of entries) e.isIntersecting ? visible.add(e.target) : visible.delete(e.target)
-        setAtForm(visible.size > 0)
+        for (const e of entries) {
+          if (e.isIntersecting) visible.add(e.target)
+          else visible.delete(e.target)
+        }
+        setCovered(visible.size > 0)
       },
       { threshold: 0.05 },
     )
@@ -31,23 +35,24 @@ export function MobileCta() {
       window.removeEventListener('scroll', onScroll)
       io.disconnect()
     }
-  }, [])
+  }, [routeKey])
 
-  const show = pastHero && !atForm
+  const show = pastHero && !covered && routeKey !== 'contact'
   return (
     <AnimatePresence>
       {show && (
-        <m.a
-          href="#contact"
+        <m.div
           initial={{ opacity: 0, y: 24 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: 24 }}
           transition={{ duration: 0.2 }}
-          className="btn btn-primary fixed inset-x-4 bottom-4 z-40 justify-center shadow-[0_16px_40px_-12px_rgb(47_107_255/0.8)] sm:hidden"
+          className="fixed inset-x-4 bottom-4 z-40 sm:hidden"
         >
-          <CalendarCheckIcon size={18} weight="fill" />
-          {t.nav.demo}
-        </m.a>
+          <Link to={to('contact')} className="btn btn-primary w-full justify-center shadow-[0_16px_40px_-12px_rgb(47_107_255/0.8)]">
+            <CalendarCheckIcon size={18} weight="fill" aria-hidden />
+            {t.common.bookDemo}
+          </Link>
+        </m.div>
       )}
     </AnimatePresence>
   )

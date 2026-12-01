@@ -1,3 +1,4 @@
+import { Link } from 'react-router'
 import { ArrowUpRightIcon, QrCodeIcon } from '@phosphor-icons/react'
 import { useI18n } from '../i18n'
 
@@ -7,7 +8,7 @@ import { useI18n } from '../i18n'
  * one secondary action, and a line that answers the integration objection.
  */
 export function CtaBand() {
-  const { t } = useI18n()
+  const { t, to } = useI18n()
   const b = t.band
   return (
     <section aria-labelledby="cta-band-title" className="bg-porcelain pb-24 sm:pb-32">
@@ -23,9 +24,9 @@ export function CtaBand() {
               <p className="mt-4 max-w-xl text-white/80">{b.body}</p>
             </div>
             <div className="flex flex-wrap gap-3 lg:justify-end">
-              <a href="#contact" className="btn bg-white text-ink shadow-[0_10px_30px_-10px_rgb(0_0_0/0.4)] hover:bg-porcelain">
+              <Link to={to('contact')} className="btn bg-white text-ink shadow-[0_10px_30px_-10px_rgb(0_0_0/0.4)] hover:bg-porcelain">
                 {b.primary}
-              </a>
+              </Link>
               <a href="https://pay.sumeratech.com" target="_blank" rel="noopener" className="btn text-white ring-1 ring-inset ring-white/40 hover:bg-white/10">
                 {b.secondary}
                 <ArrowUpRightIcon size={16} weight="bold" />

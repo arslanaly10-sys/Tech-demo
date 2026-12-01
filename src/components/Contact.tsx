@@ -1,4 +1,4 @@
-import { useMemo, useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import { EnvelopeSimpleIcon, MapPinIcon, PhoneIcon, PaperPlaneTiltIcon, LockSimpleIcon } from '@phosphor-icons/react'
 import { useI18n } from '../i18n'
 import { contact } from '../content'
@@ -13,7 +13,9 @@ export function Contact() {
   const { t } = useI18n()
   const c = t.contact
   const [status, setStatus] = useState<'idle' | 'error' | 'sent'>('idle')
-  const ticketNo = useMemo(() => String(Math.floor(1000 + Math.random() * 9000)), [])
+  // Random ticket number set after mount, so pre-rendered HTML and hydration match.
+  const [ticketNo, setTicketNo] = useState('0000')
+  useEffect(() => setTicketNo(String(Math.floor(1000 + Math.random() * 9000))), [])
 
   const onSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()

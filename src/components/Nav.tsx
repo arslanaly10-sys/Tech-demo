@@ -1,76 +1,53 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { Link, NavLink } from 'react-router'
 import { AnimatePresence, m } from 'motion/react'
 import { ArrowRightIcon, ArrowUpRightIcon, CaretDownIcon, ListIcon, XIcon } from '@phosphor-icons/react'
 import { useI18n } from '../i18n'
-import type { Lang, ProductId } from '../content'
-import { accent, isExternal, onDark, productIcon } from '../productMeta'
+import { accent, onDark, productIcon } from '../productMeta'
+import { ROUTES, type RouteKey } from '../routes'
+import { AnimatedShinyText } from './magicui/animated-shiny-text'
 
 /*
- * Navigation patterns researched on navbar.gallery and rebuilt for Sumeratech:
- * - announcement strip above the bar (Glutenot early access)
- * - floating pill bar with a Products mega menu (one card per product + footer row)
- * - scroll-spy highlight of the current section
- * - full-screen mobile menu with large type, a Products accordion, ↗ on external links
+ * Navigation patterns researched on navbar.gallery, rebuilt for Sumeratech:
+ * announcement strip, floating pill bar with a Products mega menu,
+ * current-page highlight, and a full-screen mobile menu.
  */
 
-const SECTIONS = ['products', 'platform', 'company', 'careers', 'faq', 'contact']
+const productRoute = { pay: 'pay', guest: 'guest', glutenot: 'glutenot' } as const satisfies Record<string, RouteKey>
 
+/** EN / TR switch: links to the same page in each language. */
 function LangSwitch({ className = '' }: { className?: string }) {
-  const { lang, setLang, t } = useI18n()
+  const { lang, t, routeKey } = useI18n()
+  const key = routeKey ?? 'home'
   return (
     <div role="group" aria-label={t.nav.language} className={`flex rounded-full bg-white/[0.06] p-0.5 text-xs font-semibold ${className}`}>
-      {(['en', 'tr'] as Lang[]).map((l) => (
-        <button
+      {(['en', 'tr'] as const).map((l) => (
+        <Link
           key={l}
-          type="button"
-          onClick={() => setLang(l)}
-          aria-pressed={lang === l}
+          to={ROUTES[key][l]}
+          hrefLang={l}
+          lang={l}
+          aria-current={lang === l ? 'true' : undefined}
           className={`rounded-full px-2.5 py-1 uppercase transition-colors ${lang === l ? 'bg-white text-ink' : 'text-white/60 hover:text-white'}`}
         >
           {l}
-        </button>
+        </Link>
       ))}
     </div>
   )
 }
 
-/** Jump to the products section with one product's tab open. */
-function goToProduct(id: ProductId) {
-  window.dispatchEvent(new CustomEvent('select-product', { detail: id }))
-  document.getElementById('products')?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
-  history.replaceState(null, '', '#products')
-}
-
-function useScrollSpy() {
-  const [active, setActive] = useState<string | null>(null)
+function Announcement({ hidden }: { hidden: boolean }) {
+  const { t, to } = useI18n()
+  // Read after mount so the pre-rendered HTML and the first client render match.
+  const [dismissed, setDismissed] = useState(false)
   useEffect(() => {
-    const els = SECTIONS.map((id) => document.getElementById(id)).filter(Boolean) as HTMLElement[]
-    const io = new IntersectionObserver(
-      (entries) => {
-        for (const e of entries) if (e.isIntersecting) setActive(e.target.id)
-      },
-      { rootMargin: '-45% 0px -50% 0px' },
-    )
-    els.forEach((el) => io.observe(el))
-    const onTop = () => window.scrollY < 200 && setActive(null)
-    window.addEventListener('scroll', onTop, { passive: true })
-    return () => {
-      io.disconnect()
-      window.removeEventListener('scroll', onTop)
+    try {
+      if (sessionStorage.getItem('sumeratech-announce') === 'off') setDismissed(true)
+    } catch {
+      /* storage unavailable */
     }
   }, [])
-  return active
-}
-
-function Announcement({ hidden }: { hidden: boolean }) {
-  const { t } = useI18n()
-  const [dismissed, setDismissed] = useState(() => {
-    try {
-      return sessionStorage.getItem('sumeratech-announce') === 'off'
-    } catch {
-      return false
-    }
-  })
   const close = () => {
     setDismissed(true)
     try {
@@ -83,13 +60,13 @@ function Announcement({ hidden }: { hidden: boolean }) {
   return (
     <div className={`grid transition-[grid-template-rows,opacity] duration-300 ${show ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'}`} aria-hidden={!show}>
       <div className="overflow-hidden">
-        <div className="relative mx-auto flex max-w-6xl items-center justify-center gap-3 px-10 pb-1 text-center text-[13px] text-white/70">
+        <div className="relative mx-auto flex max-w-6xl items-center justify-center gap-3 px-10 pb-1 text-center text-[13px]">
           <span className="size-1.5 shrink-0 rounded-full bg-wheat" />
           <p>
-            {t.nav.announce}{' '}
-            <a href="#contact" tabIndex={show ? 0 : -1} onClick={() => goToProduct('glutenot')} className="font-semibold text-white underline decoration-wheat/60 underline-offset-4 hover:decoration-wheat">
+            <AnimatedShinyText className="mx-0 inline">{t.nav.announce}</AnimatedShinyText>{' '}
+            <Link to={to('glutenot')} tabIndex={show ? 0 : -1} className="font-semibold text-white underline decoration-wheat/60 underline-offset-4 hover:decoration-wheat">
               {t.nav.announceCta}
-            </a>
+            </Link>
           </p>
           <button type="button" onClick={close} tabIndex={show ? 0 : -1} aria-label={t.nav.dismiss} className="absolute right-4 grid size-7 place-items-center rounded-full text-white/50 hover:bg-white/10 hover:text-white sm:right-6">
             <XIcon size={14} />
@@ -101,7 +78,7 @@ function Announcement({ hidden }: { hidden: boolean }) {
 }
 
 function MegaMenu({ onClose }: { onClose: () => void }) {
-  const { t } = useI18n()
+  const { t, to } = useI18n()
   const items = t.products.items
   return (
     <div className="rounded-3xl bg-ink-2/95 p-3 text-white shadow-[0_30px_80px_-20px_rgb(0_0_0/0.7)] ring-1 ring-white/10 backdrop-blur-xl">
@@ -110,14 +87,7 @@ function MegaMenu({ onClose }: { onClose: () => void }) {
           const Icon = productIcon[p.id]
           return (
             <li key={p.id}>
-              <button
-                type="button"
-                onClick={() => {
-                  onClose()
-                  goToProduct(p.id)
-                }}
-                className="group flex h-full w-full flex-col rounded-2xl p-4 text-left transition-colors hover:bg-white/[0.06] focus-visible:bg-white/[0.06]"
-              >
+              <Link to={to(productRoute[p.id])} onClick={onClose} className="group flex h-full w-full flex-col rounded-2xl p-4 text-left transition-colors hover:bg-white/[0.06] focus-visible:bg-white/[0.06]">
                 <span className="flex items-center justify-between">
                   <span className={`grid size-10 place-items-center rounded-xl bg-white/[0.07] ${onDark[p.id]}`}>
                     <Icon size={20} weight="duotone" />
@@ -132,7 +102,7 @@ function MegaMenu({ onClose }: { onClose: () => void }) {
                   <ArrowRightIcon size={14} className="-translate-x-1 opacity-0 transition-all group-hover:translate-x-0 group-hover:opacity-100" />
                 </span>
                 <span className="mt-1 text-[13px] leading-snug text-white/55">{p.summary}</span>
-              </button>
+              </Link>
             </li>
           )
         })}
@@ -141,7 +111,7 @@ function MegaMenu({ onClose }: { onClose: () => void }) {
         <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-white/50">
           {t.nav.productsFooter}
           {items
-            .filter((p) => isExternal(p.href))
+            .filter((p) => p.href)
             .map((p) => (
               <a key={p.id} href={p.href} target="_blank" rel="noopener" className="inline-flex items-center gap-1 font-mono text-white/80 hover:text-white">
                 {p.domain}
@@ -149,17 +119,17 @@ function MegaMenu({ onClose }: { onClose: () => void }) {
               </a>
             ))}
         </p>
-        <a href="#products" onClick={onClose} className="inline-flex items-center gap-1.5 font-semibold text-signal hover:underline">
+        <Link to={to('products')} onClick={onClose} className="inline-flex items-center gap-1.5 font-semibold text-signal hover:underline">
           {t.nav.seeAll}
           <ArrowRightIcon size={14} />
-        </a>
+        </Link>
       </div>
     </div>
   )
 }
 
 function MobileMenu({ onClose }: { onClose: () => void }) {
-  const { t } = useI18n()
+  const { t, to } = useI18n()
   const [productsOpen, setProductsOpen] = useState(false)
   const closeRef = useRef<HTMLButtonElement>(null)
 
@@ -187,7 +157,9 @@ function MobileMenu({ onClose }: { onClose: () => void }) {
       className="fixed inset-0 z-[60] flex flex-col overflow-y-auto bg-ink px-5 pb-8 pt-4 text-white lg:hidden"
     >
       <div className="flex items-center justify-between">
-        <img src="/brand/logo-mark.webp" alt="Sumeratech" className="h-9 w-auto" />
+        <Link to={to('home')} onClick={onClose}>
+          <img src="/brand/logo-mark.webp" alt="Sumeratech" className="h-9 w-auto" />
+        </Link>
         <button ref={closeRef} type="button" onClick={onClose} aria-label={t.nav.close} className="grid size-11 place-items-center rounded-full ring-1 ring-white/15">
           <XIcon size={20} />
         </button>
@@ -207,14 +179,7 @@ function MobileMenu({ onClose }: { onClose: () => void }) {
                     const Icon = productIcon[p.id]
                     return (
                       <li key={p.id}>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            onClose()
-                            goToProduct(p.id)
-                          }}
-                          className="flex w-full items-center gap-3 py-2.5 text-left"
-                        >
+                        <Link to={to(productRoute[p.id])} onClick={onClose} className="flex w-full items-center gap-3 py-2.5 text-left">
                           <span className={`grid size-9 place-items-center rounded-xl bg-white/[0.07] ${onDark[p.id]}`}>
                             <Icon size={18} weight="duotone" />
                           </span>
@@ -222,24 +187,29 @@ function MobileMenu({ onClose }: { onClose: () => void }) {
                             <span className="block font-medium">{p.name}</span>
                             <span className="block text-xs text-white/50">{p.status}</span>
                           </span>
-                        </button>
+                        </Link>
                       </li>
                     )
                   })}
-                  <li className="pb-3" />
+                  <li>
+                    <Link to={to('products')} onClick={onClose} className="flex items-center gap-1.5 py-3 text-sm font-semibold text-signal">
+                      {t.nav.seeAll}
+                      <ArrowRightIcon size={14} />
+                    </Link>
+                  </li>
                 </m.ul>
               )}
             </AnimatePresence>
           </li>
           {t.nav.links.map((l) => (
-            <li key={l.href}>
-              <a href={l.href} onClick={onClose} className={big}>
+            <li key={l.key}>
+              <Link to={to(l.key)} onClick={onClose} className={big}>
                 {l.label}
-              </a>
+              </Link>
             </li>
           ))}
           {t.products.items
-            .filter((p) => isExternal(p.href))
+            .filter((p) => p.href)
             .map((p) => (
               <li key={p.id}>
                 <a href={p.href} target="_blank" rel="noopener" className={`${big} text-white/60`}>
@@ -253,20 +223,19 @@ function MobileMenu({ onClose }: { onClose: () => void }) {
 
       <div className="mt-8 flex items-center justify-between gap-4">
         <LangSwitch />
-        <a href="#contact" onClick={onClose} className="btn btn-primary">
-          {t.nav.demo}
-        </a>
+        <Link to={to('contact')} onClick={onClose} className="btn btn-primary">
+          {t.common.bookDemo}
+        </Link>
       </div>
     </m.div>
   )
 }
 
 export function Nav() {
-  const { t } = useI18n()
+  const { t, to, routeKey } = useI18n()
   const [scrolled, setScrolled] = useState(false)
   const [mobileOpen, setMobileOpen] = useState(false)
   const [megaOpen, setMegaOpen] = useState(false)
-  const active = useScrollSpy()
   const triggerRef = useRef<HTMLButtonElement>(null)
   const wrapRef = useRef<HTMLDivElement>(null)
   const hoverTimer = useRef<number | undefined>(undefined)
@@ -278,12 +247,17 @@ export function Nav() {
     return () => window.removeEventListener('scroll', on)
   }, [])
 
+  // Close menus whenever the page changes.
+  useEffect(() => {
+    setMegaOpen(false)
+    setMobileOpen(false)
+  }, [routeKey])
+
   const closeMega = useCallback((refocus = false) => {
     setMegaOpen(false)
     if (refocus) triggerRef.current?.focus()
   }, [])
 
-  // Escape closes any menu; clicking outside closes the mega menu.
   useEffect(() => {
     if (!megaOpen && !mobileOpen) return
     const onKey = (e: KeyboardEvent) => {
@@ -302,7 +276,6 @@ export function Nav() {
     }
   }, [megaOpen, mobileOpen, closeMega])
 
-  // Hover intent for pointer users; click and keyboard work independently.
   const hoverOpen = () => {
     window.clearTimeout(hoverTimer.current)
     setMegaOpen(true)
@@ -312,14 +285,13 @@ export function Nav() {
     hoverTimer.current = window.setTimeout(() => setMegaOpen(false), 160)
   }
 
-  const linkCls = (href: string) =>
-    `relative rounded-full px-3.5 py-2 text-sm transition-colors hover:bg-white/[0.06] hover:text-white ${
-      active === href.slice(1) ? 'text-white' : 'text-white/65'
-    }`
+  const inProducts = routeKey === 'products' || routeKey === 'pay' || routeKey === 'guest' || routeKey === 'glutenot'
+  const dot = <span className="absolute -bottom-0.5 left-1/2 size-1 -translate-x-1/2 rounded-full bg-signal" />
+  const linkCls = (active: boolean) => `relative rounded-full px-3.5 py-2 text-sm transition-colors hover:bg-white/[0.06] hover:text-white ${active ? 'text-white' : 'text-white/65'}`
 
   return (
     <header className="fixed inset-x-0 top-0 z-50 px-4 pt-2 sm:pt-3">
-      <Announcement hidden={scrolled} />
+      <Announcement hidden={scrolled || routeKey === 'glutenot'} />
 
       <div ref={wrapRef} className="relative mx-auto max-w-6xl" onPointerLeave={(e) => e.pointerType === 'mouse' && hoverClose()}>
         <nav
@@ -328,10 +300,10 @@ export function Nav() {
             scrolled || megaOpen ? 'bg-ink/80 shadow-[0_12px_40px_-12px_rgb(0_0_0/0.5)] ring-1 ring-white/10 backdrop-blur-xl' : 'bg-transparent'
           }`}
         >
-          <a href="#top" className="flex items-center gap-2.5" aria-label="Sumeratech">
+          <Link to={to('home')} className="flex items-center gap-2.5" aria-label="Sumeratech">
             <img src="/brand/logo-mark.webp" alt="" width="28" height="33" className="h-8 w-auto" />
             <img src="/brand/logo-wordmark.webp" alt="Sumeratech" width="600" height="59" className="hidden h-3.5 w-auto sm:block" />
-          </a>
+          </Link>
 
           <ul className="ml-auto hidden items-center gap-1 lg:flex">
             <li onPointerEnter={(e) => e.pointerType === 'mouse' && hoverOpen()}>
@@ -343,28 +315,32 @@ export function Nav() {
                 // Hover already opened it for mouse users, so a pointer click only opens;
                 // keyboard activation (detail === 0) toggles.
                 onClick={(e) => (e.detail === 0 ? setMegaOpen((v) => !v) : setMegaOpen(true))}
-                className={`${linkCls('#products')} inline-flex items-center gap-1 ${megaOpen ? 'bg-white/[0.06] text-white' : ''}`}
+                className={`${linkCls(inProducts)} inline-flex items-center gap-1 ${megaOpen ? 'bg-white/[0.06] text-white' : ''}`}
               >
                 {t.nav.products}
                 <CaretDownIcon size={12} weight="bold" className={`transition-transform ${megaOpen ? 'rotate-180' : ''}`} />
-                {active === 'products' && <span className="absolute -bottom-0.5 left-1/2 size-1 -translate-x-1/2 rounded-full bg-signal" />}
+                {inProducts && dot}
               </button>
             </li>
             {t.nav.links.map((l) => (
-              <li key={l.href} onPointerEnter={(e) => e.pointerType === 'mouse' && megaOpen && hoverClose()}>
-                <a href={l.href} className={linkCls(l.href)} aria-current={active === l.href.slice(1) ? 'location' : undefined}>
-                  {l.label}
-                  {active === l.href.slice(1) && <span className="absolute -bottom-0.5 left-1/2 size-1 -translate-x-1/2 rounded-full bg-signal" />}
-                </a>
+              <li key={l.key} onPointerEnter={(e) => e.pointerType === 'mouse' && megaOpen && hoverClose()}>
+                <NavLink to={to(l.key)} end className={({ isActive }) => linkCls(isActive)}>
+                  {({ isActive }) => (
+                    <>
+                      {l.label}
+                      {isActive && dot}
+                    </>
+                  )}
+                </NavLink>
               </li>
             ))}
           </ul>
 
           <LangSwitch className="ml-auto lg:ml-2" />
 
-          <a href="#contact" className="btn btn-primary hidden h-10 px-4 text-sm sm:inline-flex">
-            {t.nav.demo}
-          </a>
+          <Link to={to('contact')} className="btn btn-primary hidden h-10 px-4 text-sm sm:inline-flex">
+            {t.common.bookDemo}
+          </Link>
 
           <button
             type="button"
