@@ -4,6 +4,7 @@ import { ArrowUpRightIcon, CheckIcon, ArrowRightIcon } from '@phosphor-icons/rea
 import { useI18n } from '../i18n'
 import type { Product, ProductId } from '../content'
 import { accent, productIcon, isExternal } from '../productMeta'
+import { EarlyAccess } from './EarlyAccess'
 
 function Browser({ domain, children }: { domain: string; children: React.ReactNode }) {
   return (
@@ -89,14 +90,18 @@ function Panel({ p }: { p: Product }) {
             </li>
           ))}
         </ul>
-        <a
-          href={p.href}
-          {...(external ? { target: '_blank', rel: 'noopener' } : {})}
-          className="btn btn-ghost-light mt-8"
-        >
-          {p.cta}
-          {external && <ArrowUpRightIcon size={16} weight="bold" />}
-        </a>
+        {p.id === 'glutenot' ? (
+          <EarlyAccess />
+        ) : (
+          <a
+            href={p.href}
+            {...(external ? { target: '_blank', rel: 'noopener' } : {})}
+            className="btn btn-ghost-light mt-8"
+          >
+            {p.cta}
+            {external && <ArrowUpRightIcon size={16} weight="bold" />}
+          </a>
+        )}
       </div>
     </div>
   )

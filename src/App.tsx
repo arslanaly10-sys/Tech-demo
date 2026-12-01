@@ -4,6 +4,8 @@ import { Nav } from './components/Nav'
 import { Hero } from './components/Hero'
 import { Products } from './components/Products'
 import { Platform } from './components/Platform'
+import { CtaBand } from './components/CtaBand'
+import { MobileCta } from './components/MobileCta'
 import { Company } from './components/Company'
 import { Careers } from './components/Careers'
 import { Faq } from './components/Faq'
@@ -22,6 +24,7 @@ export default function App() {
       <main>
         <Hero />
         <Products />
+        <CtaBand />
         <Platform />
         <Company />
         <Careers />
@@ -29,6 +32,7 @@ export default function App() {
         <Contact />
       </main>
       <Footer />
+      <MobileCta />
       <CookieBanner />
       </LazyMotion>
     </I18nProvider>

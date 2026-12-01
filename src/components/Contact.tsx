@@ -48,34 +48,34 @@ export function Contact() {
           <h2 className="display text-[clamp(2.4rem,1.4rem+4vw,4.4rem)]">{c.title}</h2>
           <p className="lede mt-6 text-white/65">{c.lede}</p>
 
-          <ul className="mt-10 space-y-5">
-            <li className="flex items-center gap-4">
-              <span className="grid size-11 place-items-center rounded-full bg-white/[0.06] ring-1 ring-white/10">
-                <EnvelopeSimpleIcon size={20} className="text-signal" />
-              </span>
-              <span>
-                <span className="block text-sm text-white/50">{c.salesLabel}</span>
-                <a href={`mailto:${contact.email}`} className="font-medium hover:text-signal">
-                  {contact.email}
-                </a>
-              </span>
+          {/* What happens next: a real sequence, so it is numbered. */}
+          <h3 className="mt-10 text-sm font-semibold text-white/80">{c.stepsTitle}</h3>
+          <ol className="mt-4 space-y-4">
+            {c.steps.map((step, i) => (
+              <li key={step} className="flex gap-4">
+                <span className="grid size-8 shrink-0 place-items-center rounded-full bg-signal font-display text-sm font-semibold text-ink">{i + 1}</span>
+                <span className="pt-1 text-white/75">{step}</span>
+              </li>
+            ))}
+          </ol>
+
+          <ul className="mt-10 flex flex-wrap gap-x-6 gap-y-3 border-t border-white/10 pt-6 text-sm">
+            <li>
+              <a href={`mailto:${contact.email}`} className="inline-flex items-center gap-2 text-white/80 hover:text-signal">
+                <EnvelopeSimpleIcon size={18} className="text-signal" />
+                {contact.email}
+              </a>
             </li>
-            <li className="flex items-center gap-4">
-              <span className="grid size-11 place-items-center rounded-full bg-white/[0.06] ring-1 ring-white/10">
-                <PhoneIcon size={20} className="text-signal" />
-              </span>
-              <a href={contact.phoneHref} className="font-medium hover:text-signal">
+            <li>
+              <a href={contact.phoneHref} className="inline-flex items-center gap-2 text-white/80 hover:text-signal">
+                <PhoneIcon size={18} className="text-signal" />
                 {contact.phone}
               </a>
             </li>
-            <li className="flex items-center gap-4">
-              <span className="grid size-11 place-items-center rounded-full bg-white/[0.06] ring-1 ring-white/10">
-                <MapPinIcon size={20} className="text-signal" />
-              </span>
-              <span>
-                <span className="block text-sm text-white/50">{c.hqLabel}</span>
-                <span className="font-medium">{c.hq}</span>
-              </span>
+            <li className="inline-flex items-center gap-2 text-white/80">
+              <MapPinIcon size={18} className="text-signal" />
+              <span className="sr-only">{c.hqLabel}: </span>
+              {c.hq}
             </li>
           </ul>
         </div>
@@ -107,17 +107,20 @@ export function Contact() {
               {c.fields.company}
               <input name="company" autoComplete="organization" required className="field" />
             </label>
-            <label className={`${label} sm:col-span-2`}>
-              {c.fields.industry}
-              <select name="industry" defaultValue="" className="field appearance-none">
-                <option value="" disabled>
-                  {c.industryPlaceholder}
-                </option>
+            {/* One-tap chips instead of a dropdown: fewer steps to finish the form. */}
+            <fieldset className="sm:col-span-2">
+              <legend className={label}>{c.fields.industry}</legend>
+              <div className="mt-2 flex flex-wrap gap-2">
                 {c.industries.map((i) => (
-                  <option key={i}>{i}</option>
+                  <label key={i} className="cursor-pointer">
+                    <input type="radio" name="industry" value={i} className="peer sr-only" />
+                    <span className="inline-block rounded-full px-3 py-1.5 text-sm text-ink/80 ring-1 ring-line transition-colors hover:ring-ink/30 peer-checked:bg-ink peer-checked:text-white peer-checked:ring-ink peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-signal">
+                      {i}
+                    </span>
+                  </label>
                 ))}
-              </select>
-            </label>
+              </div>
+            </fieldset>
             <label className={`${label} sm:col-span-2`}>
               {c.fields.message}
               <textarea name="message" rows={3} className="field resize-none" />

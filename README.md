@@ -31,10 +31,12 @@ npm run build    # production build in dist/
 
 - **Palette:** brand navy `#060D1E`, porcelain `#F1F4F8`, signal cyan `#3FD0E6`, action blue `#2F6BFF`. Each product has its own accent: Pay is cyan, Guest is lilac `#A99BFF`, Glutenot is wheat `#E2B25A`.
 - **Type:** Unbounded (display, matches the wide chrome wordmark), Onest (body), JetBrains Mono (receipt details only). All three cover Turkish characters.
-- **Reference patterns:** floating pill navbar (navbar.gallery), spotlight cards (React Bits), the closing call to action drawn as an order ticket (cta.gallery).
+- **Reference patterns:** spotlight cards (React Bits) and the closing call to action drawn as an order ticket.
+- **Navbar (navbar.gallery research):** Products mega menu, dismissible announcement strip, scroll-spy, full-screen mobile menu.
+- **Calls to action (cta.gallery research):** one name everywhere ("Book a demo"), a mid-page band after the products, "what happens next" steps and one-tap industry chips on the demo form, a one-field Glutenot early-access signup, and a sticky mobile button that hides where the same action is already visible.
 
 ## Still to do
 
-- **Contact form:** there is no backend yet, so submitting opens the visitor's mail app with the request filled in to `info@sumeratech.com`. Hook it to a form endpoint (Formspree, Resend, a Supabase function, etc.) when one exists.
+- **Forms:** there is no backend yet, so the demo form and the Glutenot signup open the visitor's mail app with the request filled in to `info@sumeratech.com`. Hook it to a form endpoint (Formspree, Resend, a Supabase function, etc.) when one exists.
 - **Legal links:** Privacy Policy, KVKK, Terms, and Cookie Policy point to `#`, as on the current site.
 - **Analytics:** Google Analytics (`G-B2XVS12C0H`) runs with Consent Mode v2, and the cookie banner grants or denies analytics.
