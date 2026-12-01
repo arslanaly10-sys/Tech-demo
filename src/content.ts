@@ -34,7 +34,6 @@ const en = {
   },
   nav: {
     links: [
-      { label: 'Products', href: '#products' },
       { label: 'Platform', href: '#platform' },
       { label: 'Company', href: '#company' },
       { label: 'Careers', href: '#careers' },
@@ -44,6 +43,12 @@ const en = {
     menu: 'Menu',
     close: 'Close menu',
     language: 'Language',
+    products: 'Products',
+    productsFooter: 'Open a live product',
+    seeAll: 'Compare all products',
+    announce: 'Glutenot is in R&D at Tasarım Teknokent.',
+    announceCta: 'Request early access',
+    dismiss: 'Dismiss announcement',
   },
   hero: {
     origin: 'Kütahya, Türkiye. Building at Tasarım Teknokent since 2025.',
@@ -257,7 +262,6 @@ const tr: Content = {
   },
   nav: {
     links: [
-      { label: 'Ürünler', href: '#products' },
       { label: 'Platform', href: '#platform' },
       { label: 'Şirket', href: '#company' },
       { label: 'Kariyer', href: '#careers' },
@@ -267,6 +271,12 @@ const tr: Content = {
     menu: 'Menü',
     close: 'Menüyü kapat',
     language: 'Dil',
+    products: 'Ürünler',
+    productsFooter: 'Canlı ürünü aç',
+    seeAll: 'Tüm ürünleri karşılaştır',
+    announce: 'Glutenot, Tasarım Teknokent bünyesinde Ar-Ge aşamasında.',
+    announceCta: 'Erken erişim talep et',
+    dismiss: 'Duyuruyu kapat',
   },
   hero: {
     origin: "Kütahya, Türkiye. 2025'ten beri Tasarım Teknokent'te geliştiriyoruz.",

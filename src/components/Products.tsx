@@ -1,15 +1,9 @@
-import { useRef, useState, type KeyboardEvent } from 'react'
+import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { AnimatePresence, m } from 'motion/react'
-import { ArrowUpRightIcon, CheckIcon, ArrowRightIcon, ForkKnifeIcon, BedIcon, GrainsIcon } from '@phosphor-icons/react'
+import { ArrowUpRightIcon, CheckIcon, ArrowRightIcon } from '@phosphor-icons/react'
 import { useI18n } from '../i18n'
 import type { Product, ProductId } from '../content'
-
-const accent: Record<ProductId, { dot: string; text: string; ring: string; soft: string }> = {
-  pay: { dot: 'bg-signal', text: 'text-[#0b8fa3]', ring: 'ring-signal', soft: 'bg-signal/15' },
-  guest: { dot: 'bg-lilac', text: 'text-[#6b5bd6]', ring: 'ring-lilac', soft: 'bg-lilac/20' },
-  glutenot: { dot: 'bg-wheat', text: 'text-[#a3721a]', ring: 'ring-wheat', soft: 'bg-wheat/20' },
-}
-const productIcon = { pay: ForkKnifeIcon, guest: BedIcon, glutenot: GrainsIcon }
+import { accent, productIcon, isExternal } from '../productMeta'
 
 function Browser({ domain, children }: { domain: string; children: React.ReactNode }) {
   return (
@@ -47,7 +41,7 @@ function GlutenotScreen() {
 function Panel({ p }: { p: Product }) {
   const { t } = useI18n()
   const a = accent[p.id]
-  const external = p.href.startsWith('http')
+  const external = isExternal(p.href)
   return (
     <div className="grid gap-10 lg:grid-cols-[1.15fr_1fr] lg:gap-14">
       <div>
@@ -114,6 +108,13 @@ export function Products() {
   const [active, setActive] = useState<ProductId>('pay')
   const tabs = useRef<(HTMLButtonElement | null)[]>([])
   const current = items.find((p) => p.id === active)!
+
+  // The navbar mega menu jumps here with a specific product selected.
+  useEffect(() => {
+    const on = (e: Event) => setActive((e as CustomEvent<ProductId>).detail)
+    window.addEventListener('select-product', on)
+    return () => window.removeEventListener('select-product', on)
+  }, [])
 
   const onKey = (e: KeyboardEvent, i: number) => {
     const dir = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0
