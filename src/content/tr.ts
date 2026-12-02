@@ -331,6 +331,21 @@ export const tr: Content = {
     error: 'Yanıt verirken bir sorun oluştu. Lütfen tekrar deneyin veya info@sumeratech.com adresine yazın.',
     busy: 'Kısa sürede çok sayıda mesaj gönderdiniz. Lütfen birkaç dakika bekleyip tekrar deneyin.',
   },
+  showcase: {
+    label: 'Kullanımda Sumeratech ürünleri',
+    pause: 'Kayan şeridi durdur',
+    play: 'Kayan şeridi oynat',
+    cards: [
+      { img: 'qr-menu', title: 'QR menü', caption: 'Misafir masada okutur ve sipariş verir' },
+      { img: 'table-ordering', title: 'Masadan sipariş', caption: 'Siparişler doğrudan mutfağa düşer' },
+      { img: 'waiter', title: 'Garsona bildirim', caption: 'Masaya ya da odaya teslim' },
+      { img: 'room-qr', title: 'Odada QR', caption: 'Her otel odasına kendi kodu' },
+      { img: 'room-requests', title: 'Oda talepleri', caption: 'Kat hizmetleri ve arıza tek dokunuşla' },
+      { img: 'hotel-room', title: 'Otel odaları', caption: 'Oda siparişleri aynı sistemde' },
+      { img: 'gluten-free', title: 'Glütensiz güvenli', caption: 'Glutenot, Tasarım Teknokent’te Ar-Ge’de' },
+      { img: 'healthy-dish', title: 'Daha güvenli seçimler', caption: 'Güvenilir mekân ve ürünler' },
+    ],
+  },
   notFound: {
     meta: { title: 'Sayfa bulunamadı | Sumeratech', description: 'Aradığınız sayfa mevcut değil.' },
     title: 'Bu sayfa mevcut değil.',

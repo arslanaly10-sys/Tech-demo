@@ -330,6 +330,21 @@ export const en = {
     error: 'Something went wrong while answering. Please try again, or email info@sumeratech.com.',
     busy: 'You have sent a lot of messages in a short time. Please wait a few minutes and try again.',
   },
+  showcase: {
+    label: 'Sumeratech products in use',
+    pause: 'Pause the moving strip',
+    play: 'Play the moving strip',
+    cards: [
+      { img: 'qr-menu', title: 'QR menu', caption: 'Guests scan and order at the table' },
+      { img: 'table-ordering', title: 'Table ordering', caption: 'Orders go straight to the kitchen' },
+      { img: 'waiter', title: 'Waiter notified', caption: 'Delivered to the table or room' },
+      { img: 'room-qr', title: 'In-room QR', caption: 'Every hotel room gets its own code' },
+      { img: 'room-requests', title: 'Room requests', caption: 'Housekeeping and repairs in one tap' },
+      { img: 'hotel-room', title: 'Hotel rooms', caption: 'Room orders on the same system' },
+      { img: 'gluten-free', title: 'Gluten-free safe', caption: 'Glutenot, in R&D at Tasarım Teknokent' },
+      { img: 'healthy-dish', title: 'Safer food choices', caption: 'Trusted places and products' },
+    ],
+  },
   notFound: {
     meta: { title: 'Page not found | Sumeratech', description: 'The page you are looking for does not exist.' },
     title: 'This page does not exist.',

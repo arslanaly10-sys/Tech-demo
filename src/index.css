@@ -19,10 +19,6 @@
   --font-sans: 'Onest', ui-sans-serif, system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, monospace;
 
-  /* Magic UI animations */
-  --animate-marquee: marquee var(--duration) infinite linear;
-  --animate-marquee-vertical: marquee-vertical var(--duration) linear infinite;
-  --animate-shiny-text: shiny-text 8s infinite;
 
   @keyframes marquee {
     from { transform: translateX(0); }
@@ -36,6 +32,15 @@
     0%, 90%, 100% { background-position: calc(-100% - var(--shiny-width)) 0; }
     30%, 60% { background-position: calc(100% + var(--shiny-width)) 0; }
   }
+}
+
+/* Magic UI animations. `inline` is required: --duration / --gap are set on each
+   marquee element, and a plain @theme variable would resolve them at :root
+   (where they don't exist), which silently turns the animation off. */
+@theme inline {
+  --animate-marquee: marquee var(--duration) infinite linear;
+  --animate-marquee-vertical: marquee-vertical var(--duration) linear infinite;
+  --animate-shiny-text: shiny-text 8s infinite;
 }
 
 @layer base {
@@ -64,6 +69,8 @@
   }
   @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
+    /* An endless loop at near-zero duration would flicker: stop marquees outright. */
+    .animate-marquee, .animate-marquee-vertical, .animate-shiny-text { animation: none !important; }
     *, *::before, *::after {
       animation-duration: 0.01ms !important;
       transition-duration: 0.01ms !important;
