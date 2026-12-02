@@ -60,6 +60,21 @@ The URLs are defined in `src/routes.ts`. To add a page, add it there, add its `m
 - **Setup:** add `ANTHROPIC_API_KEY` in Vercel → Project → Settings → Environment Variables, then redeploy. Until then the endpoint returns 503 and the widget answers from the FAQ instead.
 - **Limits:** messages are capped at 1,500 characters, 20 turns and 12,000 characters in total, and there is a best-effort limit of 30 requests per 10 minutes per IP. For a hard cap, move that counter into a shared store such as Vercel KV.
 
+## Photo credits
+
+The home page strip (`public/marquee/`) mixes crops of Sumeratech's own product visuals with free photos from [Pexels](https://www.pexels.com/license/) (free for commercial use, no attribution required; credited here anyway):
+
+| File | Pexels photo |
+| --- | --- |
+| `kitchen-screen.webp` | https://www.pexels.com/photo/15671274/ |
+| `busy-service.webp` | https://www.pexels.com/photo/27101539/ |
+| `card-terminal.webp` | https://www.pexels.com/photo/5239818/ |
+| `counter-order.webp` | https://www.pexels.com/photo/5779819/ |
+| `cafe.webp` | https://www.pexels.com/photo/29517898/ |
+| `reception.webp` | https://www.pexels.com/photo/7821349/ |
+
+All other strip images are cropped from `public/product-visuals/`.
+
 ## SEO
 
 - One H1 per page, titles and descriptions written per page and language.

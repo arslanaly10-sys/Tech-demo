@@ -87,7 +87,7 @@ export function Showcase() {
       </ul>
 
       <div className="relative overflow-hidden">
-        <Marquee pauseOnHover repeat={3} className="[--duration:60s] [--gap:1.25rem] motion-reduce:overflow-x-auto" aria-hidden>
+        <Marquee pauseOnHover repeat={2} className="[--duration:110s] [--gap:1.25rem] motion-reduce:overflow-x-auto" aria-hidden>
           {s.cards.map((c) => (
             <figure key={c.img} className="group/card relative h-[200px] w-[280px] shrink-0 overflow-hidden rounded-2xl bg-ink-2 ring-1 ring-white/10">
               <img
