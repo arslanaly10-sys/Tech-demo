@@ -175,3 +175,45 @@
     padding-right: 1.5rem;
   }
 }
+
+/* ── Sumeratech animated logo (from Sumeratech_Animated_Logo.html) ───────── */
+@layer components {
+  .stl { overflow: visible; }
+  .stl-px { transform-box: fill-box; transform-origin: center; opacity: 0; animation: stl-pop .7s cubic-bezier(.2,.9,.3,1.25) var(--d) forwards; }
+  .stl-plate { transform-box: fill-box; transform-origin: center; transform: scaleX(0); animation: stl-grow .9s cubic-bezier(.3,.8,.2,1) .05s forwards; }
+  .stl-plate2 { transform-box: fill-box; transform-origin: center; transform: scaleX(0); animation: stl-grow .9s cubic-bezier(.3,.8,.2,1) .35s forwards; }
+  .stl-knob { transform-box: fill-box; transform-origin: center bottom; opacity: 0; animation: stl-drop .9s cubic-bezier(.3,1.6,.4,1) 1.9s forwards; }
+  .stl-eye { stroke-dasharray: 1 1; stroke-dashoffset: 1; animation: stl-draw 1s ease-in-out 1s forwards; }
+  .stl-ltr { stroke-dasharray: 1 1; stroke-dashoffset: 1; animation: stl-draw 1s cubic-bezier(.5,0,.2,1) var(--ld) forwards; }
+  .stl-spark { opacity: 0; animation: stl-rise 3.6s ease-out var(--sd) infinite; }
+  .stl-glow { transform-box: fill-box; transform-origin: center; opacity: .9; animation: stl-breathe 5s ease-in-out 2.5s infinite; }
+  .stl-rule { transform-box: fill-box; transform-origin: center; transform: scaleY(0); animation: stl-rule .9s ease-out 2.9s forwards; }
+  .stl-t1 { opacity: 0; animation: stl-tx 1.2s ease-out 3.2s forwards; }
+  .stl-t2 { opacity: 0; animation: stl-tx 1.2s ease-out 3.7s forwards; }
+  .stl-sheen { transform: translateX(-200px); animation: stl-sheen 1.6s ease-in-out 3.2s forwards; }
+
+  /* Finished state with no build-up: footer, and anyone who prefers reduced motion. */
+  .stl-static .stl-px, .stl-static .stl-plate, .stl-static .stl-plate2, .stl-static .stl-knob,
+  .stl-static .stl-eye, .stl-static .stl-ltr, .stl-static .stl-rule, .stl-static .stl-t1, .stl-static .stl-t2 {
+    animation: none; opacity: var(--o, 1); transform: none; stroke-dashoffset: 0;
+  }
+  .stl-static .stl-sheen, .stl-static .stl-spark { display: none; }
+  @media (prefers-reduced-motion: reduce) {
+    .stl .stl-px, .stl .stl-plate, .stl .stl-plate2, .stl .stl-knob, .stl .stl-eye,
+    .stl .stl-ltr, .stl .stl-rule, .stl .stl-t1, .stl .stl-t2 {
+      animation: none !important; opacity: var(--o, 1); transform: none; stroke-dashoffset: 0;
+    }
+    .stl .stl-sheen, .stl .stl-spark { display: none; }
+    .stl .stl-glow { animation: none !important; }
+  }
+}
+
+@keyframes stl-pop { from { opacity: 0; transform: translateY(-22px) scale(.15); } to { opacity: var(--o); transform: none; } }
+@keyframes stl-grow { to { transform: scaleX(1); } }
+@keyframes stl-drop { from { opacity: 0; transform: translateY(-30px) scale(.6); } to { opacity: 1; transform: none; } }
+@keyframes stl-draw { to { stroke-dashoffset: 0; } }
+@keyframes stl-rise { 0% { opacity: 0; transform: translate(0, 6px); } 15% { opacity: .9; } 100% { opacity: 0; transform: translate(14px, -46px); } }
+@keyframes stl-breathe { 0%, 100% { opacity: .7; transform: scale(1); } 50% { opacity: 1; transform: scale(1.12); } }
+@keyframes stl-rule { to { transform: scaleY(1); } }
+@keyframes stl-tx { from { opacity: 0; transform: translateX(-12px); } to { opacity: 1; transform: none; } }
+@keyframes stl-sheen { to { transform: translateX(520px); } }

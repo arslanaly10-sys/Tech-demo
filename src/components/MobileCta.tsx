@@ -46,7 +46,7 @@ export function MobileCta() {
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: 24 }}
           transition={{ duration: 0.2 }}
-          className="fixed inset-x-4 bottom-4 z-40 sm:hidden"
+          className="fixed bottom-4 left-4 right-[5.25rem] z-40 sm:hidden"
         >
           <Link to={to('contact')} className="btn btn-primary w-full justify-center shadow-[0_16px_40px_-12px_rgb(47_107_255/0.8)]">
             <CalendarCheckIcon size={18} weight="fill" aria-hidden />

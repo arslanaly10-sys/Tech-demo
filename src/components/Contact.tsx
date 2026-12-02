@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { EnvelopeSimpleIcon, MapPinIcon, PhoneIcon, PaperPlaneTiltIcon, LockSimpleIcon } from '@phosphor-icons/react'
 import { useI18n } from '../i18n'
 import { contact } from '../content'
+import { AnimatedLogo } from './logo/AnimatedLogo'
 
 /**
  * Closing CTA. The form is drawn as an order ticket: the same object the
@@ -88,7 +89,7 @@ export function Contact() {
               <p className="font-display text-base font-semibold tracking-tight">{c.ticket}</p>
               <p className="text-slate">#{ticketNo}</p>
             </div>
-            <img src="/brand/logo-mark.webp" alt="" className="h-9 w-auto" />
+            <AnimatedLogo variant="mark" animate={false} glow={false} className="h-10 w-auto" title="" />
           </div>
           <div className="perforation my-5" />
 

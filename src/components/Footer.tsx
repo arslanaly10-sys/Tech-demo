@@ -2,6 +2,7 @@ import { Link } from 'react-router'
 import { useI18n } from '../i18n'
 import { contact } from '../content'
 import { openCookieSettings } from './CookieBanner'
+import { AnimatedLogo } from './logo/AnimatedLogo'
 
 export function Footer() {
   const { t, to } = useI18n()
@@ -13,8 +14,7 @@ export function Footer() {
       <div className="mx-auto grid max-w-6xl gap-12 px-4 py-16 sm:px-6 md:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr_1.3fr]">
         <div>
           <Link to={to('home')} className="flex items-center gap-3" aria-label="Sumeratech">
-            <img src="/brand/logo-mark.webp" alt="" className="h-10 w-auto" loading="lazy" />
-            <img src="/brand/logo-wordmark.webp" alt="" className="h-4 w-auto" loading="lazy" />
+            <AnimatedLogo variant="horizontal" animate={false} glow={false} className="h-14 w-auto" />
           </Link>
           <p className="mt-5 max-w-xs text-sm leading-relaxed text-white/55">{f.tagline}</p>
         </div>

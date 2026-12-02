@@ -48,6 +48,18 @@ The URLs are defined in `src/routes.ts`. To add a page, add it there, add its `m
 | `src/components/*` | Sections shared between pages. |
 | `src/components/magicui/*` | Border Beam, Marquee, Animated Shiny Text, Dot Pattern, Bento Grid. |
 
+## Animated logo
+
+`src/components/logo/AnimatedLogo.tsx` is the supplied `Sumeratech_Animated_Logo.html` rebuilt as a React component (data in `logoData.ts`, keyframes in `index.css` under `.stl-*`). Variants: `lockup` (hero, with the tagline), `full` (both taglines), `horizontal` (navbar, footer) and `mark` (icon only). Props: `animate={false}` renders the finished logo, `sparks` and `glow` turn the gold effects on or off. Reduced-motion users always get the finished logo.
+
+## Chatbot
+
+- **Widget:** `src/components/ChatWidget.tsx`, bottom-right on every page, English and Turkish.
+- **Endpoint:** `api/chat.ts` (Vercel Function). Streams answers from Claude (`claude-opus-5-5`, low effort, refusal fallbacks on). Set `CHAT_MODEL` to use a different model.
+- **Knowledge:** the bot answers only from the site's own content. `scripts/gen-knowledge.ts` builds its instructions from `src/content` into `api/_knowledge.ts` on every build, and that prompt is cached between requests.
+- **Setup:** add `ANTHROPIC_API_KEY` in Vercel → Project → Settings → Environment Variables, then redeploy. Until then the endpoint returns 503 and the widget answers from the FAQ instead.
+- **Limits:** messages are capped at 1,500 characters, 20 turns and 12,000 characters in total, and there is a best-effort limit of 30 requests per 10 minutes per IP. For a hard cap, move that counter into a shared store such as Vercel KV.
+
 ## SEO
 
 - One H1 per page, titles and descriptions written per page and language.

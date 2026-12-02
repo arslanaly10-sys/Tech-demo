@@ -6,6 +6,7 @@ import { useI18n } from '../i18n'
 import { accent, onDark, productIcon } from '../productMeta'
 import { ROUTES, type RouteKey } from '../routes'
 import { AnimatedShinyText } from './magicui/animated-shiny-text'
+import { AnimatedLogo } from './logo/AnimatedLogo'
 
 /*
  * Navigation patterns researched on navbar.gallery, rebuilt for Sumeratech:
@@ -158,7 +159,7 @@ function MobileMenu({ onClose }: { onClose: () => void }) {
     >
       <div className="flex items-center justify-between">
         <Link to={to('home')} onClick={onClose}>
-          <img src="/brand/logo-mark.webp" alt="Sumeratech" className="h-9 w-auto" />
+          <AnimatedLogo variant="mark" animate={false} glow={false} className="h-10 w-auto" />
         </Link>
         <button ref={closeRef} type="button" onClick={onClose} aria-label={t.nav.close} className="grid size-11 place-items-center rounded-full ring-1 ring-white/15">
           <XIcon size={20} />
@@ -301,8 +302,9 @@ export function Nav() {
           }`}
         >
           <Link to={to('home')} className="flex items-center gap-2.5" aria-label="Sumeratech">
-            <img src="/brand/logo-mark.webp" alt="" width="28" height="33" className="h-8 w-auto" />
-            <img src="/brand/logo-wordmark.webp" alt="Sumeratech" width="600" height="59" className="hidden h-3.5 w-auto sm:block" />
+            {/* Icon on phones, icon + wordmark from sm up. Builds once per page load; sparks off to keep the bar calm. */}
+            <AnimatedLogo variant="mark" sparks={false} glow={false} className="h-11 w-auto sm:hidden" />
+            <AnimatedLogo variant="horizontal" sparks={false} glow={false} className="hidden h-12 w-auto sm:block" />
           </Link>
 
           <ul className="ml-auto hidden items-center gap-1 lg:flex">

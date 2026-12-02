@@ -8,6 +8,7 @@ import { Nav } from './components/Nav'
 import { Footer } from './components/Footer'
 import { MobileCta } from './components/MobileCta'
 import { CookieBanner } from './components/CookieBanner'
+import { ChatWidget } from './components/ChatWidget'
 import { Home } from './pages/Home'
 import { ProductsPage } from './pages/ProductsPage'
 import { ProductPage } from './pages/ProductPage'
@@ -78,6 +79,7 @@ export default function App() {
         </main>
         <Footer />
         <MobileCta />
+        <ChatWidget />
         <CookieBanner />
       </LazyMotion>
     </I18nProvider>

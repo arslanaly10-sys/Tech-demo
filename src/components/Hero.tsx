@@ -2,6 +2,7 @@ import { Link } from 'react-router'
 import { m, useReducedMotion } from 'motion/react'
 import { useI18n } from '../i18n'
 import { OrderFlow } from './OrderFlow'
+import { AnimatedLogo } from './logo/AnimatedLogo'
 
 export function Hero() {
   const { t, to } = useI18n()
@@ -15,10 +16,10 @@ export function Hero() {
 
       <div className="mx-auto grid max-w-6xl items-center gap-14 px-4 pb-20 pt-32 sm:px-6 md:pt-40 lg:grid-cols-[1.1fr_1fr] lg:gap-10 lg:pb-28">
         <div>
-          <p className="mb-6 flex items-center gap-2.5 text-sm text-white/55">
-            <img src="/brand/logo-mark.webp" alt="" className="h-5 w-auto" />
-            {t.hero.origin}
-          </p>
+          {/* The supplied animated logo: cloche assembles, wordmark draws, taglines fade in. */}
+          <AnimatedLogo variant="lockup" tagline={t.brand.tagline} className="-ml-[3%] mb-10 hidden w-full max-w-[36rem] sm:block" />
+          <AnimatedLogo variant="horizontal" className="-ml-[3%] mb-6 w-full max-w-[22rem] sm:hidden" />
+          <p className="sr-only">{t.hero.origin}</p>
 
           <h1 className="display text-[clamp(2.6rem,1.4rem+5.4vw,5.2rem)]" aria-label={t.hero.title}>
             {words.map((w, i) => (
