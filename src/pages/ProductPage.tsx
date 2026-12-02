@@ -2,7 +2,7 @@ import { Link } from 'react-router'
 import { ArrowRightIcon, ArrowUpRightIcon, CheckCircleIcon } from '@phosphor-icons/react'
 import { useI18n } from '../i18n'
 import type { ProductId } from '../content'
-import { accent, onDark, productIcon } from '../productMeta'
+import { accent, audiencePhotos, onDark, productIcon } from '../productMeta'
 import { PageHeader, Section } from '../components/PageHeader'
 import { ProductVisual } from '../components/Products'
 import { FaqList } from '../components/Faq'
@@ -101,11 +101,24 @@ export function ProductPage({ id }: { id: ProductId }) {
 
       {/* Audience */}
       <Section tone="white" title={pg.audienceTitle}>
-        <ul className="grid gap-x-10 gap-y-8 md:grid-cols-3">
-          {pg.audience.map((x) => (
-            <li key={x.title} className="border-t-2 border-ink pt-5">
-              <h3 className="font-display text-lg font-semibold tracking-tight">{x.title}</h3>
-              <p className="mt-2 leading-relaxed text-slate">{x.body}</p>
+        <ul className="grid gap-6 md:grid-cols-3">
+          {pg.audience.map((x, i) => (
+            <li key={x.title} className="group overflow-hidden rounded-3xl bg-porcelain ring-1 ring-line">
+              <div className="aspect-[4/3] overflow-hidden">
+                <img
+                  src={audiencePhotos[id][i]}
+                  alt=""
+                  width="800"
+                  height="600"
+                  loading="lazy"
+                  decoding="async"
+                  className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+                />
+              </div>
+              <div className="p-6">
+                <h3 className="font-display text-lg font-semibold tracking-tight">{x.title}</h3>
+                <p className="mt-2 leading-relaxed text-slate">{x.body}</p>
+              </div>
             </li>
           ))}
         </ul>

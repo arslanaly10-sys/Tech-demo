@@ -3,7 +3,7 @@ import { ArrowRightIcon, ArrowUpRightIcon, CheckIcon } from '@phosphor-icons/rea
 import { useI18n } from '../i18n'
 import { accent, productIcon } from '../productMeta'
 import { PageHeader } from '../components/PageHeader'
-import { ProductVisual } from '../components/Products'
+import { AudienceStrip, ProductVisual } from '../components/Products'
 import { CtaBand } from '../components/CtaBand'
 
 export function ProductsPage() {
@@ -26,6 +26,7 @@ export function ProductsPage() {
               <article key={p.id} className="grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
                 <div className={i % 2 ? 'lg:order-2' : ''}>
                   <ProductVisual p={p} beam={p.id === 'pay'} eager={i === 0} />
+                  <AudienceStrip p={p} />
                 </div>
                 <div>
                   <p className="flex items-center gap-3">

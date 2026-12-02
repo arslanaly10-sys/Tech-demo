@@ -4,7 +4,7 @@ import { AnimatePresence, m } from 'motion/react'
 import { ArrowRightIcon, ArrowUpRightIcon, CheckIcon } from '@phosphor-icons/react'
 import { useI18n } from '../i18n'
 import type { Product, ProductId } from '../content'
-import { accent, productIcon } from '../productMeta'
+import { accent, audiencePhotos, productIcon } from '../productMeta'
 import { EarlyAccess } from './EarlyAccess'
 import { BorderBeam } from './magicui/border-beam'
 
@@ -55,6 +55,21 @@ export function ProductVisual({ p, beam = false, eager = false }: { p: Product; 
   )
 }
 
+/** Who the product is for, in real photos (same set as the product page's "Built for" cards). */
+export function AudienceStrip({ p }: { p: Product }) {
+  return (
+    <ul className="mt-4 grid grid-cols-3 gap-3">
+      {p.page.audience.map((x, i) => (
+        <li key={x.title} className="relative aspect-[4/3] overflow-hidden rounded-xl ring-1 ring-line">
+          <img src={audiencePhotos[p.id][i]} alt="" width="800" height="600" loading="lazy" decoding="async" className="h-full w-full object-cover" />
+          <div className="absolute inset-0 bg-linear-to-t from-ink/85 via-ink/10 to-transparent" />
+          <span className="absolute inset-x-2 bottom-1.5 text-[11px] font-semibold leading-tight text-white sm:inset-x-3 sm:bottom-2 sm:text-xs">{x.title}</span>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
 function Panel({ p }: { p: Product }) {
   const { t, to } = useI18n()
   const a = accent[p.id]
@@ -62,6 +77,7 @@ function Panel({ p }: { p: Product }) {
     <div className="grid gap-10 lg:grid-cols-[1.15fr_1fr] lg:gap-14">
       <div>
         <ProductVisual p={p} beam={p.id === 'pay'} />
+        <AudienceStrip p={p} />
         {p.id === 'pay' && (
           <div className="mt-8">
             <h3 className="font-display text-sm font-semibold">{t.products.payOptionsTitle}</h3>

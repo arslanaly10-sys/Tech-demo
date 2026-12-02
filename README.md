@@ -75,6 +75,17 @@ The home page strip (`public/marquee/`) mixes crops of Sumeratech's own product 
 
 All other strip images are cropped from `public/product-visuals/`.
 
+The product sections' audience photos (`public/photos/`, listed in `audiencePhotos` in `src/productMeta.ts`) use these Pexels photos, plus crops of the product visuals:
+
+| File | Pexels photo |
+| --- | --- |
+| `pay-restaurants.webp` | https://www.pexels.com/photo/32481976/ |
+| `pay-hotels.webp` | https://www.pexels.com/photo/6876590/ |
+| `pay-service.webp` | https://www.pexels.com/photo/5779819/ |
+| `guest-hotels.webp` | https://www.pexels.com/photo/31231176/ |
+| `glutenot-friends.webp` | https://www.pexels.com/photo/5779599/ |
+| `glutenot-restaurants.webp` | https://www.pexels.com/photo/15671378/ |
+
 ## SEO
 
 - One H1 per page, titles and descriptions written per page and language.
