@@ -9,6 +9,10 @@ import { SYSTEM_PROMPT } from './_knowledge.js'
 
 export const config = { maxDuration: 60 }
 
+// Only process.env is needed from Node's types; declared here so the function
+// type-checks without @types/node in Vercel's build.
+declare const process: { env: Record<string, string | undefined> }
+
 // Claude Opus 5.5 at low effort: chat answers are short and grounded in the prompt.
 // Override with CHAT_MODEL (e.g. claude-haiku-5-5) to trade quality for cost.
 const MODEL = process.env.CHAT_MODEL || 'claude-opus-5-5'
